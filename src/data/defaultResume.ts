@@ -1,4 +1,5 @@
 import type { ResumeDoc, ResumeModule } from '@/types/resume'
+import { FONT_YAHEI } from './fonts'
 import { uid } from './constants'
 
 const module = (
@@ -107,8 +108,7 @@ export function createDefaultResume(): ResumeDoc {
       ]),
     ],
     layout: {
-      fontFamily:
-        "'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif",
+      fontFamily: FONT_YAHEI,
       fontSize: 14,
       lineHeight: 1.5,
       moduleSpacing: 10,

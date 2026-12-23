@@ -10,6 +10,7 @@ import type {
 } from '@/types/resume'
 import { createDefaultResume } from '@/data/defaultResume'
 import { MODULE_SCHEMAS, uid } from '@/data/constants'
+import { normalizeFontFamily } from '@/data/fonts'
 import { getTemplate } from '@/templates'
 import { useLibraryStore } from '@/store/library'
 import { cloneDoc } from '@/utils/doc'
@@ -17,9 +18,10 @@ import type { DownloadFormat } from '@/utils/export'
 
 export const useResumeStore = defineStore('resume', () => {
   const lib = useLibraryStore()
-  const doc = reactive<ResumeDoc>(
-    cloneDoc(lib.currentRecord?.doc ?? createDefaultResume()),
-  )
+  const initialDoc = cloneDoc(lib.currentRecord?.doc ?? createDefaultResume())
+  // 历史存档中的字体栈可能与当前字体库不一致，加载时归一化，保证下拉选项与渲染统一
+  initialDoc.layout.fontFamily = normalizeFontFamily(initialDoc.layout.fontFamily)
+  const doc = reactive<ResumeDoc>(initialDoc)
 
   /** UI 状态（不持久化） */
   const ui = reactive({
@@ -82,6 +84,7 @@ export const useResumeStore = defineStore('resume', () => {
     doc.updatedAt = snap.updatedAt
     Object.assign(doc.profile, snap.profile)
     Object.assign(doc.layout, snap.layout)
+    doc.layout.fontFamily = normalizeFontFamily(doc.layout.fontFamily)
     doc.modules.splice(0, doc.modules.length, ...snap.modules)
   }
 

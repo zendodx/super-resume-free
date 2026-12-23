@@ -13,6 +13,7 @@ import {
 } from 'docx'
 import type { ResumeDoc, ResumeItem, ResumeModule } from '@/types/resume'
 import { MODULE_SCHEMAS } from '@/data/constants'
+import { wordFontOf } from '@/data/fonts'
 import { saveBlob } from './export'
 
 /** docx 字号单位为半磅；正文 10.5pt 约等于网页 14px */
@@ -95,7 +96,8 @@ function headRow(leftRuns: TextRun[], right: string): Table {
  */
 export async function downloadResumeDocx(filename: string, doc: ResumeDoc): Promise<void> {
   const theme = (doc.layout.themeColor || '#000000').replace('#', '')
-  const font = doc.layout.fontFamily.split(',')[0].replace(/['"]/g, '').trim()
+  // Word 字体需用 Windows/Office 可识别的字体名（Mac 字体名会回退为 Word 默认字体）
+  const font = wordFontOf(doc.layout.fontFamily)
   const children: (Paragraph | Table)[] = []
   const p = doc.profile
 

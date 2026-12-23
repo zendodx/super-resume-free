@@ -93,14 +93,8 @@ export const PROFILE_FIELD_OPTIONS: { group: string; label: string }[] = [
   { group: '其他信息', label: 'MBTI' },
 ]
 
-export const FONT_FAMILIES = [
-  { label: '微软雅黑', value: "'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif" },
-  { label: '宋体', value: "'SimSun', 'Songti SC', serif" },
-  { label: '黑体', value: "'SimHei', 'PingFang SC', sans-serif" },
-  { label: '楷体', value: "'Kaiti SC', 'KaiTi', serif" },
-  { label: '思源黑体', value: "'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', sans-serif" },
-  { label: '默认字体', value: "-apple-system, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif" },
-]
+/** 字体库统一定义在 data/fonts.ts，此处转发保持既有导入路径兼容 */
+export { FONT_FAMILIES } from './fonts'
 
 export const FONT_SIZES = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((n) => ({ label: String(n), value: n }))
 
