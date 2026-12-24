@@ -6,6 +6,8 @@
  *   保证同一选项在各端渲染出一致的字形风格；
  * - word：导出 Word 时写入文档的字体名（以 Windows/Office 内置字体为准），
  *   避免 Mac 专属字体名（如 Kaiti SC / PingFang SC）导致 Word 端回退为默认字体。
+ *
+ * 列表按风格分组排列：无衬线 → 衬线 → 楷体 → 西文 → 默认。
  */
 export interface FontOption {
   label: string
@@ -15,12 +17,26 @@ export interface FontOption {
   word: string
 }
 
+// ---------- 无衬线 ----------
 const YAHEI = "'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif"
-const SONG = "'SimSun', 'Songti SC', 'STSong', 'NSimSun', serif"
+const PINGFANG = "'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', sans-serif"
 const HEI = "'SimHei', 'Heiti SC', 'Hiragino Sans GB', 'STHeiti', sans-serif"
-const KAI = "'KaiTi', 'Kaiti SC', 'STKaiti', serif"
+const HIRAGINO = "'Hiragino Sans GB', 'PingFang SC', 'Microsoft YaHei', sans-serif"
+const DENGXIAN = "'DengXian', 'Microsoft YaHei', 'PingFang SC', sans-serif"
+const STXIHEI = "'STXihei', 'Hiragino Sans GB', 'PingFang SC', 'Microsoft YaHei', sans-serif"
 const SOURCE_HAN =
   "'Source Han Sans SC', 'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif"
+// ---------- 衬线 ----------
+const SONG = "'SimSun', 'Songti SC', 'STSong', 'NSimSun', serif"
+const FANGSONG = "'FangSong', 'STFangsong', 'FangSong_GB2312', serif"
+const SOURCE_SERIF =
+  "'Source Han Serif SC', 'Noto Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'SimSun', serif"
+// ---------- 楷体 ----------
+const KAI = "'KaiTi', 'Kaiti SC', 'STKaiti', serif"
+// ---------- 西文（中文回退到宋体/黑体系） ----------
+const TIMES = "'Times New Roman', Georgia, 'Songti SC', 'SimSun', serif"
+const ARIAL = "Arial, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif"
+// ---------- 系统 ----------
 const DEFAULT =
   "-apple-system, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
 
@@ -31,11 +47,24 @@ export const FONT_HEI = HEI
 
 /** 字体选择器的候选字体（与模板默认字体同源） */
 export const FONT_FAMILIES: FontOption[] = [
+  // 无衬线
   { label: '微软雅黑', value: YAHEI, word: 'Microsoft YaHei' },
-  { label: '宋体', value: SONG, word: 'SimSun' },
+  { label: '苹方', value: PINGFANG, word: 'Microsoft YaHei' },
   { label: '黑体', value: HEI, word: 'SimHei' },
-  { label: '楷体', value: KAI, word: 'KaiTi' },
+  { label: '冬青黑体', value: HIRAGINO, word: 'Microsoft YaHei' },
+  { label: '等线', value: DENGXIAN, word: 'DengXian' },
+  { label: '华文细黑', value: STXIHEI, word: 'STXihei' },
   { label: '思源黑体', value: SOURCE_HAN, word: 'Source Han Sans SC' },
+  // 衬线
+  { label: '宋体', value: SONG, word: 'SimSun' },
+  { label: '仿宋', value: FANGSONG, word: 'FangSong' },
+  { label: '思源宋体', value: SOURCE_SERIF, word: 'Source Han Serif SC' },
+  // 楷体
+  { label: '楷体', value: KAI, word: 'KaiTi' },
+  // 西文
+  { label: 'Times New Roman', value: TIMES, word: 'Times New Roman' },
+  { label: 'Arial', value: ARIAL, word: 'Arial' },
+  // 系统
   { label: '默认字体', value: DEFAULT, word: 'Microsoft YaHei' },
 ]
 
@@ -64,6 +93,16 @@ const WORD_FONT_ALIASES: Record<string, string> = {
   STKaiti: 'KaiTi',
 }
 
+/** 字体库改版前的旧字体栈首名 → 现字体栈首名（用于历史存档归一化） */
+const LEGACY_FIRST_NAMES: Record<string, string> = {
+  'Kaiti SC': 'KaiTi',
+  STKaiti: 'KaiTi',
+  'Songti SC': 'SimSun',
+  STSong: 'SimSun',
+  'Heiti SC': 'SimHei',
+  STHeiti: 'SimHei',
+}
+
 /** 取字体栈中第一个具体字体名（跳过 -apple-system 与泛型族） */
 export function firstFontName(fontFamily: string): string {
   const names = fontFamily
@@ -75,14 +114,17 @@ export function firstFontName(fontFamily: string): string {
 
 /**
  * 将历史/外部字体栈归一化为字体库中的标准栈。
- * 按首个具体字体名匹配（如 'SimHei' → 黑体），未收录的栈原样返回。
+ * 依次尝试：精确匹配 → 栈首名匹配 → 改版前旧首名别名匹配，未收录的栈原样返回。
  */
 export function normalizeFontFamily(fontFamily?: string): string {
   if (!fontFamily) return FONT_FAMILIES[0].value
   if (FONT_FAMILIES.some((f) => f.value === fontFamily)) return fontFamily
   const first = firstFontName(fontFamily)
   const hit = FONT_FAMILIES.find((f) => firstFontName(f.value) === first)
-  return hit ? hit.value : fontFamily
+  if (hit) return hit.value
+  const legacy = LEGACY_FIRST_NAMES[first]
+  const legacyHit = legacy && FONT_FAMILIES.find((f) => firstFontName(f.value) === legacy)
+  return legacyHit ? legacyHit.value : fontFamily
 }
 
 /** 选取导出 Word 时可用的字体名（Mac 别名映射为 Windows 等价字体） */
