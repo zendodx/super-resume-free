@@ -169,7 +169,7 @@ function commitName() {
       </button>
       <div class="eh-item" title="字体">
         <span class="eh-item-label">字体</span>
-        <SelectDropdown v-model="fontValue" :options="FONT_FAMILIES" width="96px" />
+        <SelectDropdown v-model="fontValue" :options="FONT_FAMILIES" width="116px" />
       </div>
       <div class="eh-item" title="字号">
         <span class="eh-item-label">字号</span>

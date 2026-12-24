@@ -45,7 +45,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocClick))
   <div ref="root" class="sd" :style="{ width }">
     <button class="sd-trigger" :class="{ open }" type="button" @click="toggle">
       <slot name="icon" />
-      <span class="sd-label ellipsis">{{ currentLabel() }}</span>
+      <span class="sd-label ellipsis" :title="currentLabel()">{{ currentLabel() }}</span>
       <Icon name="chevron-down" :size="16" class="sd-caret" :class="{ flip: open }" />
     </button>
     <Transition name="sd">
